@@ -1,0 +1,40 @@
+route:
+  receiver: unclassified
+  group_by: [lab, component, instance, alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 1h
+  routes:
+    - receiver: critical
+      matchers: ['severity="critical"']
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 15m
+    - receiver: warning
+      matchers: ['severity="warning"']
+receivers:
+  - name: critical
+    webhook_configs:
+      - url: http://127.0.0.1:19094/alerts/critical
+        send_resolved: true
+        timeout: 5s
+        max_alerts: 32
+        http_config: &local_webhook
+          follow_redirects: false
+          authorization:
+            type: Bearer
+            credentials_file: /etc/monitoring-ansible/alertmanager/webhook-token
+  - name: warning
+    webhook_configs:
+      - url: http://127.0.0.1:19094/alerts/warning
+        send_resolved: true
+        timeout: 5s
+        max_alerts: 32
+        http_config: *local_webhook
+  - name: unclassified
+    webhook_configs:
+      - url: http://127.0.0.1:19094/alerts/unclassified
+        send_resolved: true
+        timeout: 5s
+        max_alerts: 32
+        http_config: *local_webhook

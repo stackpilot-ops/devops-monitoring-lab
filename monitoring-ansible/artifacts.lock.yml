@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "platform": "linux-amd64",
+  "artifacts": {
+    "prometheus": {
+      "version": "3.13.6",
+      "filename": "prometheus-3.13.6.linux-amd64.tar.gz",
+      "bytes": 104290833,
+      "sha256": "19b5624e7a7af7459131b8187264e2bc9a00babc5400b556c73134307985e7af",
+      "url": "https://github.com/prometheus/prometheus/releases/download/v3.13.6/prometheus-3.13.6.linux-amd64.tar.gz",
+      "source": "https://api.github.com/repos/prometheus/prometheus/releases/tags/v3.13.6",
+      "archive_root": "prometheus-3.13.6.linux-amd64",
+      "executables": [
+        "prometheus",
+        "promtool"
+      ],
+      "status": "resolved",
+      "layout_status": "expected-unverified"
+    },
+    "alertmanager": {
+      "version": "0.35.1",
+      "filename": "alertmanager-0.35.1.linux-amd64.tar.gz",
+      "bytes": 42637642,
+      "sha256": "626bb9ae4486e14044705a6d6a0394f2ad8e3bf40df918f18f15b3d3775aa069",
+      "url": "https://github.com/prometheus/alertmanager/releases/download/v0.35.1/alertmanager-0.35.1.linux-amd64.tar.gz",
+      "source": "https://api.github.com/repos/prometheus/alertmanager/releases/tags/v0.35.1",
+      "archive_root": "alertmanager-0.35.1.linux-amd64",
+      "executables": [
+        "alertmanager",
+        "amtool"
+      ],
+      "status": "resolved",
+      "layout_status": "expected-unverified"
+    },
+    "grafana": {
+      "version": "13.3.2",
+      "filename": "grafana_13.3.2_44555861735_linux_amd64.tar.gz",
+      "bytes": 487653207,
+      "sha256": "e6f06cf4ad96a4809294c2e78d3ebe6bc42a79bff36ffe35eefbe502fc19aa87",
+      "url": "https://dl.grafana.com/grafana/release/13.3.2/grafana_13.3.2_44555861735_linux_amd64.tar.gz",
+      "source": "https://grafana.com/grafana/download/13.3.2?edition=oss",
+      "archive_root": "grafana-v13.3.2",
+      "executables": [
+        "bin/grafana"
+      ],
+      "status": "resolved",
+      "layout_status": "expected-unverified"
+    },
+    "node": {
+      "version": "24.24.0",
+      "filename": "node-v24.24.0-linux-x64.tar.xz",
+      "bytes": 32331820,
+      "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17",
+      "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz",
+      "source": "https://nodejs.org/en/blog/release/v24.24.0/",
+      "archive_root": "node-v24.24.0-linux-x64",
+      "executables": [
+        "bin/node"
+      ],
+      "status": "resolved",
+      "layout_status": "expected-unverified"
+    }
+  }
+}

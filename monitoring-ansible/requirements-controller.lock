@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "status": "resolved",
+  "platform": "linux-amd64-glibc",
+  "python": {
+    "version": "3.12.16",
+    "filename": "Python-3.12.16.tar.xz",
+    "url": "https://www.python.org/ftp/python/3.12.16/Python-3.12.16.tar.xz",
+    "bytes": 20839652,
+    "sha256": "b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c",
+    "source": "https://www.python.org/downloads/release/python-31216/"
+  },
+  "wheels": [
+    {
+      "name": "ansible-core",
+      "version": "2.21.6",
+      "requires_python": ">=3.12",
+      "requires": [
+        "jinja2>=3.1.0",
+        "PyYAML>=5.1",
+        "cryptography",
+        "packaging",
+        "resolvelib<2.0.0,>=0.8.0"
+      ],
+      "filename": "ansible_core-2.21.6-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/20/5a/9e6cc7686b40bec066211200b6c393a7a333dfcfa91aa67a07c031df87c8/ansible_core-2.21.6-py3-none-any.whl",
+      "bytes": 2457874,
+      "sha256": "c1fc3cbe821176ba4227b1cae8c748e1d28d42dde605e807d23c58f71b6d1a74",
+      "source": "https://pypi.org/pypi/ansible-core/2.21.6/json"
+    },
+    {
+      "name": "Jinja2",
+      "version": "3.1.6",
+      "requires_python": ">=3.7",
+      "requires": [
+        "MarkupSafe>=2.0",
+        "Babel>=2.7; extra == \"i18n\""
+      ],
+      "filename": "jinja2-3.1.6-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl",
+      "bytes": 134899,
+      "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+      "source": "https://pypi.org/pypi/Jinja2/3.1.6/json"
+    },
+    {
+      "name": "MarkupSafe",
+      "version": "3.0.4",
+      "requires_python": ">=3.9",
+      "requires": null,
+      "filename": "markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/4f/a7/aeedb5140afa41fc74c225e9184ab96723a6e873b6ee1c9fede7283456d8/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 22985,
+      "sha256": "8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581",
+      "source": "https://pypi.org/pypi/MarkupSafe/3.0.4/json"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.3",
+      "requires_python": ">=3.8",
+      "requires": null,
+      "filename": "pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/8b/9d/b3589d3877982d4f2329302ef98a8026e7f4443c765c46cfecc8858c6b4b/pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 807870,
+      "sha256": "ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc",
+      "source": "https://pypi.org/pypi/PyYAML/6.0.3/json"
+    },
+    {
+      "name": "cryptography",
+      "version": "51.0.1",
+      "requires_python": "!=3.9.0,!=3.9.1,>=3.9",
+      "requires": [
+        "cffi>=2.0.0; platform_python_implementation != \"PyPy\"",
+        "cffi>=2.1.1; python_full_version >= \"3.15\" and platform_python_implementation != \"PyPy\"",
+        "typing-extensions>=4.13.2; python_full_version < \"3.11\"",
+        "bcrypt>=3.1.5; extra == \"ssh\""
+      ],
+      "filename": "cryptography-51.0.1-cp39-abi3-manylinux_2_34_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/4e/41/76689a4d611d6f4cc22b562e020fc2f864d5a7c84d9261a2f0b6396bc2cb/cryptography-51.0.1-cp39-abi3-manylinux_2_34_x86_64.whl",
+      "bytes": 4955582,
+      "sha256": "0555f595f0c11827b2560d7f426cb8e7f149647fea4c51c459145864aca46d4c",
+      "source": "https://pypi.org/pypi/cryptography/51.0.1/json"
+    },
+    {
+      "name": "packaging",
+      "version": "26.2",
+      "requires_python": ">=3.8",
+      "requires": null,
+      "filename": "packaging-26.2-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/df/b2/87e62e8c3e2f4b32e5fe99e0b86d576da1312593b39f47d8ceef365e95ed/packaging-26.2-py3-none-any.whl",
+      "bytes": 100195,
+      "sha256": "5fc45236b9446107ff2415ce77c807cee2862cb6fac22b8a73826d0693b0980e",
+      "source": "https://pypi.org/pypi/packaging/26.2/json"
+    },
+    {
+      "name": "resolvelib",
+      "version": "1.2.1",
+      "requires_python": ">=3.9",
+      "requires": [
+        "ruff; extra == \"lint\"",
+        "mypy; extra == \"lint\"",
+        "types-requests; extra == \"lint\"",
+        "packaging; extra == \"test\"",
+        "pytest; extra == \"test\"",
+        "build; extra == \"release\"",
+        "towncrier; extra == \"release\"",
+        "twine; extra == \"release\""
+      ],
+      "filename": "resolvelib-1.2.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/e2/23/c941a0d0353681ca138489983c4309e0f5095dfd902e1357004f2357ddf2/resolvelib-1.2.1-py3-none-any.whl",
+      "bytes": 18737,
+      "sha256": "fb06b66c8da04172d9e72a21d7d06186d8919e32ae5ab5cdf5b9d920be805ac2",
+      "source": "https://pypi.org/pypi/resolvelib/1.2.1/json"
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "requires_python": ">=3.10",
+      "requires": [
+        "pycparser; implementation_name != \"PyPy\""
+      ],
+      "filename": "cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/b1/db/dceb9dd5b231e1da801793f8acc9f3c52a7e1afe40bb1aae37e02b0faad5/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "bytes": 221822,
+      "sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+      "source": "https://pypi.org/pypi/cffi/2.1.1/json"
+    },
+    {
+      "name": "pycparser",
+      "version": "3.0",
+      "requires_python": ">=3.10",
+      "requires": null,
+      "filename": "pycparser-3.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/0c/c3/44f3fbbfa403ea2a7c779186dc20772604442dde72947e7d01069cbe98e3/pycparser-3.0-py3-none-any.whl",
+      "bytes": 48172,
+      "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+      "source": "https://pypi.org/pypi/pycparser/3.0/json"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+groups:
+  - name: phase4b-synthetic
+    interval: 60s
+    rules:
+      - alert: Phase4BSyntheticWarning
+        expr: |
+          (label_replace(vector(1), "fixture", "a", "__name__", ".*") or label_replace(vector(1), "fixture", "b", "__name__", ".*"))
+          and on() (vector(time()) < @@EXPIRY@@)
+        for: 1m
+        labels: {severity: warning, component: prometheus, instance: '127.0.0.1:9090', synthetic: phase4b}
+        annotations: {summary: Phase 4B synthetic grouped warning}
+      - alert: Phase4BSyntheticCritical
+        expr: vector(time()) < @@EXPIRY@@
+        for: 1m
+        labels: {severity: critical, component: prometheus, instance: '127.0.0.1:9090', synthetic: phase4b}
+        annotations: {summary: Phase 4B synthetic critical notification}
+      - alert: Phase4BSyntheticUnclassified
+        expr: vector(time()) < @@EXPIRY@@
+        for: 1m
+        labels: {component: prometheus, instance: '127.0.0.1:9090', synthetic: phase4b}
+        annotations: {summary: Phase 4B synthetic unclassified notification}

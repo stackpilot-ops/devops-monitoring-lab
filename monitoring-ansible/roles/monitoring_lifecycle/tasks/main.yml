@@ -1,0 +1,131 @@
+---
+- name: Load the committed deployment locks
+  ansible.builtin.set_fact:
+    monitoring_artifact_lock: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../artifacts.lock.yml') | from_yaml }}"
+    monitoring_controller_provenance: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../requirements-controller.lock') | from_json }}"
+    monitoring_role_units: {}
+  changed_when: false
+
+- name: Check monitoring input and controller contracts
+  ansible.builtin.assert:
+    that:
+      - monitoring_artifact_lock.schema == 1
+      - monitoring_lab_label is match('^[a-z][a-z0-9-]{0,39}$')
+      - monitoring_change in ['deploy', 'rollback', 'recover', 'stop', 'fixture']
+      - (monitoring_min_available_mib | int) >= 1024
+      - (monitoring_min_free_gib | int) >= 5
+      - monitoring_observation_seconds | int in [0, 1800]
+      - monitoring_approval is string
+      - monitoring_action in ['plan', 'apply', 'validate']
+      - monitoring_change == 'fixture' or ansible_version.full == monitoring_controller_provenance.wheels[0].version
+  changed_when: false
+
+- name: Gather only platform facts on the target
+  ansible.builtin.setup:
+    gather_subset:
+      - '!all'
+      - '!min'
+      - distribution
+      - architecture
+      - service_mgr
+  when: monitoring_change != 'fixture'
+
+- name: Require the supported operating system and service manager
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.distribution == 'Ubuntu'
+      - ansible_facts.distribution_version == '24.04'
+      - ansible_facts.architecture == 'x86_64'
+      - ansible_facts.service_mgr == 'systemd'
+  when: monitoring_change != 'fixture'
+
+- name: Assemble component definitions in startup order
+  ansible.builtin.include_role:
+    name: "{{ monitoring_component_role }}"
+  loop:
+    - monitoring_webhook
+    - monitoring_alertmanager
+    - monitoring_prometheus
+    - monitoring_grafana
+    - monitoring_config
+  loop_control:
+    loop_var: monitoring_component_role
+  when: monitoring_change in ['deploy', 'fixture']
+
+- name: Export a fixture candidate for isolated controller checks
+  ansible.builtin.copy:
+    content: "{{ {'files': monitoring_candidate_files, 'units': monitoring_role_units} | to_nice_json }}"
+    dest: "{{ monitoring_fixture_output }}"
+    mode: '0600'
+  when: monitoring_change == 'fixture'
+
+- name: Inspect health or calculate a read-only deployment plan
+  monitoring_transaction:
+    action: "{{ 'validate' if monitoring_action == 'validate' else 'plan' }}"
+    change: "{{ monitoring_change }}"
+    target: "{{ inventory_hostname }}"
+    host: "{{ ansible_host }}"
+    lock: "{{ monitoring_artifact_lock }}"
+    controller_ready: "{{ monitoring_controller_provenance.status == 'resolved' }}"
+    files: "{{ monitoring_candidate_files | default({}) }}"
+    units: "{{ monitoring_role_units }}"
+    memory_mib: "{{ monitoring_min_available_mib }}"
+    disk_gib: "{{ monitoring_min_free_gib }}"
+    observation_seconds: "{{ monitoring_observation_seconds if not ansible_check_mode else 0 }}"
+  become: true
+  register: monitoring_inspection
+  when: monitoring_change != 'fixture'
+
+- name: Print allowlisted monitoring results
+  ansible.builtin.debug:
+    msg: "{{ monitoring_inspection.summary }}"
+  when: monitoring_change != 'fixture'
+
+- name: Require plan approval and resolved deployment prerequisites
+  ansible.builtin.assert:
+    that:
+      - monitoring_inspection.summary.blockers | length == 0
+      - monitoring_approval == monitoring_inspection.summary.plan_id
+    fail_msg: Review the printed plan, resolve its blockers and explicitly approve its exact ID.
+  when:
+    - monitoring_action == 'apply'
+    - not ansible_check_mode
+    - monitoring_inspection.summary.actions | length > 0
+
+- name: Run the guarded host transaction and its service handlers
+  monitoring_transaction:
+    action: apply
+    change: "{{ monitoring_change }}"
+    target: "{{ inventory_hostname }}"
+    host: "{{ ansible_host }}"
+    lock: "{{ monitoring_artifact_lock }}"
+    controller_ready: "{{ monitoring_controller_provenance.status == 'resolved' }}"
+    files: "{{ monitoring_candidate_files | default({}) }}"
+    units: "{{ monitoring_role_units }}"
+    memory_mib: "{{ monitoring_min_available_mib }}"
+    disk_gib: "{{ monitoring_min_free_gib }}"
+    approval: "{{ monitoring_approval }}"
+    credentials:
+      prometheus: "{{ monitoring_vault_prometheus_password | default('') }}"
+      prometheus_bcrypt: "{{ monitoring_vault_prometheus_bcrypt | default('') }}"
+      observer: "{{ monitoring_vault_observer_password | default('') }}"
+      observer_bcrypt: "{{ monitoring_vault_observer_bcrypt | default('') }}"
+      webhook: "{{ monitoring_vault_webhook_bearer | default('') }}"
+      grafana_admin: "{{ monitoring_vault_grafana_admin | default('') }}"
+      grafana_key: "{{ monitoring_vault_grafana_key | default('') }}"
+  become: true
+  no_log: true
+  diff: false
+  register: monitoring_activation
+  failed_when: false
+  when:
+    - monitoring_action == 'apply'
+    - not ansible_check_mode
+
+- name: Report only the bounded activation outcome
+  ansible.builtin.assert:
+    that:
+      - monitoring_activation.get('summary', {}).get('status', '') == 'applied'
+    fail_msg: "Activation failed. Status {{ monitoring_activation.get('summary', {}).get('status', 'transaction-unavailable') }}. Inspect with preflight before retrying."
+    success_msg: Approved monitoring transition applied and health verified.
+  when: monitoring_activation is defined and not (monitoring_activation.skipped | default(false))

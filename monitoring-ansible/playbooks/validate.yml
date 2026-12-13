@@ -1,0 +1,12 @@
+---
+- name: Validate the Linux monitoring stack
+  hosts: all
+  gather_facts: false
+  any_errors_fatal: true
+  pre_tasks:
+    - name: Validate target selection before making an SSH connection
+      ansible.builtin.import_tasks: tasks/select.yml
+  roles:
+    - role: monitoring_lifecycle
+      monitoring_action: validate
+      monitoring_change: deploy

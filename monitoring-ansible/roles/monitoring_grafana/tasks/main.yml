@@ -1,0 +1,13 @@
+---
+- name: Define the grafana systemd service
+  ansible.builtin.set_fact:
+    monitoring_role_units: "{{ monitoring_role_units | combine({'grafana': monitoring_grafana_unit}) }}"
+  vars:
+    monitoring_grafana_unit:
+      description: "{{ monitoring_grafana_description }}"
+      package: grafana
+      executable: grafana/bin/grafana
+      arguments: "server --homepath=/opt/monitoring-ansible/current/bin/grafana --config=/opt/monitoring-ansible/current/grafana/grafana.ini"
+      reload: false
+      working_directory: /opt/monitoring-ansible/current/bin/grafana
+  changed_when: false

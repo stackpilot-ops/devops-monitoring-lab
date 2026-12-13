@@ -1,0 +1,13 @@
+---
+- name: Define the alertmanager systemd service
+  ansible.builtin.set_fact:
+    monitoring_role_units: "{{ monitoring_role_units | combine({'alertmanager': monitoring_alertmanager_unit}) }}"
+  vars:
+    monitoring_alertmanager_unit:
+      description: "{{ monitoring_alertmanager_description }}"
+      package: alertmanager
+      executable: alertmanager/alertmanager
+      arguments: "--config.file=/opt/monitoring-ansible/current/alertmanager/alertmanager.yml --web.config.file=/etc/monitoring-ansible/alertmanager/web.yml --web.listen-address=127.0.0.1:9093 --cluster.listen-address= --storage.path=/var/lib/monitoring-ansible/alertmanager --data.retention=24h"
+      reload: true
+      working_directory: /
+  changed_when: false

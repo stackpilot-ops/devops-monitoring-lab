@@ -1,0 +1,7 @@
+---
+monitoring_min_available_mib: 1024
+monitoring_min_free_gib: 5
+monitoring_approval: ''
+monitoring_lab_label: linux-lab
+monitoring_change: deploy
+monitoring_observation_seconds: 0

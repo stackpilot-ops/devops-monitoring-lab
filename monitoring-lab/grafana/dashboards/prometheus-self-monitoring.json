@@ -1,0 +1,252 @@
+{
+  "uid": "prometheus-self-monitoring",
+  "title": "Prometheus Self-Monitoring",
+  "description": "Metrics for the Prometheus scrape, process, and local TSDB.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "tags": [
+    "prometheus",
+    "self-monitoring"
+  ],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "60s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Prometheus target availability",
+      "description": "1 means the latest self-scrape succeeded. 0 means it failed.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-self"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus-self"
+          },
+          "expr": "up{job=\"prometheus\"}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Self-scrape duration",
+      "description": "Time spent scraping the local Prometheus metrics endpoint.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-self"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus-self"
+          },
+          "expr": "scrape_duration_seconds{job=\"prometheus\"}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Samples scraped",
+      "description": "Samples exposed by the target per scrape, before metric relabeling.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-self"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus-self"
+          },
+          "expr": "scrape_samples_scraped{job=\"prometheus\"}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Prometheus process CPU",
+      "description": "CPU seconds consumed per second over five minutes, expressed in CPU cores.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-self"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: cores"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus-self"
+          },
+          "expr": "rate(process_cpu_seconds_total{job=\"prometheus\"}[5m])",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Prometheus process memory",
+      "description": "Resident memory of the Prometheus process in bytes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-self"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus-self"
+          },
+          "expr": "process_resident_memory_bytes{job=\"prometheus\"}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Active TSDB time series",
+      "description": "Number of series in the local Prometheus TSDB head.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-self"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus-self"
+          },
+          "expr": "prometheus_tsdb_head_series{job=\"prometheus\"}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Sample ingestion rate",
+      "description": "Samples appended to the local TSDB per second over five minutes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-self"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: samples/s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus-self"
+          },
+          "expr": "sum(rate(prometheus_tsdb_head_samples_appended_total{job=\"prometheus\"}[5m]))",
+          "range": true
+        }
+      ]
+    }
+  ]
+}

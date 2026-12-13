@@ -1,0 +1,18 @@
+---
+- name: Render the monitoring candidate locally for offline checks
+  hosts: monitoring_offline
+  connection: local
+  gather_facts: false
+  pre_tasks:
+    - name: Require the single local fixture alias and a project scratch path
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['fixture']
+          - inventory_hostname == 'fixture'
+          - ansible_limit | default('') == 'fixture'
+          - monitoring_fixture_output == playbook_dir ~ '/../.work/candidate.json' or
+            monitoring_fixture_output == (playbook_dir | dirname) ~ '/.work/candidate.json'
+  roles:
+    - role: monitoring_lifecycle
+      monitoring_action: plan
+      monitoring_change: fixture

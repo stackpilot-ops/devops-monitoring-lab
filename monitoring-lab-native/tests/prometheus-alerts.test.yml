@@ -1,0 +1,225 @@
+rule_files:
+  - ../config/prometheus/rules/alerting/prometheus-self.yml
+evaluation_interval: 1m
+
+tests:
+  - name: Target goes down and recovers
+    interval: 1m
+    input_series:
+      - series: 'up{job="prometheus",instance="127.0.0.1:9090"}'
+        values: '1 0 0 0 1 1'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: PrometheusSelfTargetUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: PrometheusSelfTargetUnavailable
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              component: prometheus
+              job: prometheus
+              instance: '127.0.0.1:9090'
+            exp_annotations:
+              summary: 'Prometheus self-scrape unavailable'
+              description: 'Inspect the scrape target and loopback listener for 127.0.0.1:9090.'
+              runbook: docs/alerting.md#investigating-alerts
+      - eval_time: 4m
+        alertname: PrometheusSelfTargetUnavailable
+        exp_alerts: []
+  - name: Missing target
+    interval: 1m
+    input_series:
+      - series: 'up{job="prometheus",instance="127.0.0.1:9090"}'
+        values: '1 stale _ _ _ _ 1'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: PrometheusSelfTargetUnavailable
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: PrometheusSelfTargetUnavailable
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              component: prometheus
+              job: prometheus
+              instance: '127.0.0.1:9090'
+            exp_annotations:
+              summary: 'Prometheus self-scrape unavailable'
+              description: 'Inspect the scrape target and loopback listener for 127.0.0.1:9090.'
+              runbook: docs/alerting.md#investigating-alerts
+      - eval_time: 6m
+        alertname: PrometheusSelfTargetUnavailable
+        exp_alerts: []
+  - name: Slow scrape boundary and recovery
+    interval: 1m
+    input_series:
+      - series: 'up{job="prometheus",instance="127.0.0.1:9090"}'
+        values: '1+0x9'
+      - series: 'scrape_duration_seconds{job="prometheus",instance="127.0.0.1:9090"}'
+        values: '2 3 3 3 3 2 2'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: PrometheusSelfScrapeSlow
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: PrometheusSelfScrapeSlow
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: PrometheusSelfScrapeSlow
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              component: prometheus
+              job: prometheus
+              instance: '127.0.0.1:9090'
+            exp_annotations:
+              summary: 'Prometheus self-scrape exceeded 2 seconds'
+              description: '127.0.0.1:9090 took 3 seconds with a 5-second scrape timeout.'
+              runbook: docs/alerting.md#investigating-alerts
+      - eval_time: 5m
+        alertname: PrometheusSelfScrapeSlow
+        exp_alerts: []
+  - name: Missing float counter and recovery
+    interval: 1m
+    input_series:
+      - series: 'up{job="prometheus",instance="127.0.0.1:9090"}'
+        values: '1+0x12'
+      - series: 'prometheus_tsdb_head_samples_appended_total{job="prometheus",instance="127.0.0.1:9090",type="histogram"}'
+        values: '0+0x12'
+      - series: 'prometheus_tsdb_head_samples_appended_total{job="prometheus",instance="127.0.0.1:9090",type="float"}'
+        values: '_ _ _ _ _ 100+10x6'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PrometheusIngestionMissing
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: PrometheusIngestionMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              component: prometheus
+              job: prometheus
+              instance: '127.0.0.1:9090'
+              type: float
+            exp_annotations:
+              summary: 'Prometheus float append counter is missing'
+              description: 'Inspect metric exposure and relabeling on 127.0.0.1:9090.'
+              runbook: docs/alerting.md#investigating-alerts
+      - eval_time: 5m
+        alertname: PrometheusIngestionMissing
+        exp_alerts: []
+  - name: Warm-up and counter reset under normal traffic
+    interval: 1m
+    input_series:
+      - series: 'up{job="prometheus",instance="127.0.0.1:9090"}'
+        values: '1+0x14'
+      - series: 'prometheus_tsdb_head_samples_appended_total{job="prometheus",instance="127.0.0.1:9090",type="float"}'
+        values: '100+10x4 0+10x10'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: PrometheusIngestionStalled
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: PrometheusIngestionStalled
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: PrometheusIngestionStalled
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: PrometheusIngestionStalled
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: PrometheusIngestionStalled
+        exp_alerts: []
+  - name: Stalled float counter and recovery
+    interval: 1m
+    input_series:
+      - series: 'up{job="prometheus",instance="127.0.0.1:9090"}'
+        values: '1+0x20'
+      - series: 'prometheus_tsdb_head_samples_appended_total{job="prometheus",instance="127.0.0.1:9090",type="float"}'
+        values: '100+10x3 130+0x9 140+10x4'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: PrometheusIngestionStalled
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: PrometheusIngestionStalled
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              component: prometheus
+              job: prometheus
+              instance: '127.0.0.1:9090'
+            exp_annotations:
+              summary: 'Prometheus float sample ingestion stalled'
+              description: 'No float samples appended on 127.0.0.1:9090. Inspect scrape, WAL, and TSDB health.'
+              runbook: docs/alerting.md#investigating-alerts
+      - eval_time: 14m
+        alertname: PrometheusIngestionStalled
+        exp_alerts: []
+  - name: Resident memory threshold and recovery
+    interval: 1m
+    input_series:
+      - series: 'process_resident_memory_bytes{job="prometheus",instance="127.0.0.1:9090"}'
+        values: '268435456 270000000+0x5 268435456'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: PrometheusProcessMemoryHigh
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: PrometheusProcessMemoryHigh
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: PrometheusProcessMemoryHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              component: prometheus
+              job: prometheus
+              instance: '127.0.0.1:9090'
+            exp_annotations:
+              summary: 'Prometheus resident memory exceeded 256 MiB'
+              description: '127.0.0.1:9090 reports 270000000 resident bytes. Inspect query activity and series counts.'
+              runbook: docs/alerting.md#investigating-alerts
+      - eval_time: 7m
+        alertname: PrometheusProcessMemoryHigh
+        exp_alerts: []
+  - name: Compaction increase and lookback expiry
+    interval: 1m
+    input_series:
+      - series: 'prometheus_tsdb_compactions_failed_total{job="prometheus",instance="127.0.0.1:9090"}'
+        values: '0 0 1+0x20'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: PrometheusTSDBCompactionFailed
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: PrometheusTSDBCompactionFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              component: prometheus
+              job: prometheus
+              instance: '127.0.0.1:9090'
+            exp_annotations:
+              summary: 'Prometheus TSDB compaction failure recorded'
+              description: 'Inspect TSDB logs and disk space on 127.0.0.1:9090. The failure ages out of the 15-minute window.'
+              runbook: docs/alerting.md#investigating-alerts
+      - eval_time: 17m
+        alertname: PrometheusTSDBCompactionFailed
+        exp_alerts: []
+  - name: Missing metrics while self scrape is down
+    interval: 1m
+    input_series:
+      - series: 'up{job="prometheus",instance="127.0.0.1:9090"}'
+        values: '0+0x10'
+      - series: 'scrape_duration_seconds{job="prometheus",instance="127.0.0.1:9090"}'
+        values: '5+0x10'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: PrometheusIngestionMissing
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: PrometheusIngestionMissing
+        exp_alerts: []

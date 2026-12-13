@@ -1,0 +1,109 @@
+name: monitoring-lab
+
+x-pilot-defaults: &pilot-defaults
+  platform: linux/amd64
+  restart: "no"
+  privileged: false
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - monitoring
+  logging:
+    driver: json-file
+    options:
+      max-size: "5242880"
+      max-file: "3"
+
+services:
+  prometheus:
+    <<: *pilot-defaults
+    image: docker.io/prom/prometheus-linux-amd64:v3.13.6@sha256:7e052f3455cf0490094e968eb89987b36b035a1fb967c9c3847b3f2e25da75f3
+    mem_limit: 192m
+    cpus: 0.50
+    ports:
+      - "127.0.0.1:9090:9090"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.listen-address=0.0.0.0:9090
+      - --query.max-concurrency=5
+      - --query.max-samples=2000000
+      - --query.timeout=15s
+    volumes:
+      - type: bind
+        source: ./prometheus/prometheus.yml
+        target: /etc/prometheus/prometheus.yml
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./prometheus/rules
+        target: /etc/prometheus/rules
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: volume
+        source: prometheus-data
+        target: /prometheus
+
+  grafana:
+    <<: *pilot-defaults
+    image: docker.io/grafana/grafana:13.3.2@sha256:1b8b4d34bde1e7c95dd639523a0dab6481f4d4e4b9727022c66f28cf3c708060
+    profiles:
+      - grafana
+    mem_limit: 512m
+    cpus: 1.00
+    ports:
+      - "127.0.0.1:3000:3000"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        password=$$(cat /run/secrets/grafana_admin_password)
+        if [ "$${#password}" -lt 20 ]; then
+          echo "Provide a unique Grafana administrator password of at least 20 characters." >&2
+          exit 1
+        fi
+        unset password
+        exec /run.sh
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_SERVER_ROOT_URL: http://127.0.0.1:3000/
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    secrets:
+      - grafana_admin_password
+    volumes:
+      - type: bind
+        source: ./grafana/provisioning
+        target: /etc/grafana/provisioning
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./grafana/dashboards
+        target: /var/lib/grafana-dashboards
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: volume
+        source: grafana-data
+        target: /var/lib/grafana
+
+networks:
+  monitoring:
+    driver: bridge
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+secrets:
+  grafana_admin_password:
+    file: ./secrets/grafana-admin-password.txt

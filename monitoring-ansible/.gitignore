@@ -1,0 +1,10 @@
+/.work/
+/.venv/
+/.ansible/
+/.pytest_cache/
+**/__pycache__/
+/inventories/operator/
+**/vault.yml
+**/vault-password*
+**/known_hosts
+*.retry

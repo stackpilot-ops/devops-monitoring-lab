@@ -1,0 +1,24 @@
+---
+- name: Initialize the candidate file map
+  ansible.builtin.set_fact:
+    monitoring_candidate_files: {}
+  changed_when: false
+
+- name: Render configuration and canonicalize shared asset line endings
+  ansible.builtin.set_fact:
+    monitoring_candidate_files: "{{ monitoring_candidate_files | combine({item.path: (lookup(item.plugin, item.source, rstrip=false) | replace('\r\n', '\n'))}) }}"
+  loop: "{{ monitoring_config_inputs }}"
+  loop_control:
+    label: "{{ item.path }}"
+  changed_when: false
+
+- name: Render all units without service operations
+  ansible.builtin.set_fact:
+    monitoring_candidate_files: "{{ monitoring_candidate_files | combine({(item.key ~ '/monitoring-' ~ item.key ~ '.service'): lookup('ansible.builtin.template', 'monitoring.service.j2')}) }}"
+  loop: "{{ monitoring_role_units | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  vars:
+    monitoring_unit_name: "{{ item.key }}"
+    monitoring_unit: "{{ item.value }}"
+  changed_when: false

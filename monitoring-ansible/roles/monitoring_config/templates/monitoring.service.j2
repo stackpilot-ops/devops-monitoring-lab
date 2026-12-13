@@ -1,0 +1,31 @@
+[Unit]
+Description={{ monitoring_unit.description }}
+After=network.target
+
+[Service]
+Type=exec
+User=mon-{{ monitoring_unit_name }}
+Group=mon-{{ monitoring_unit_name }}
+WorkingDirectory={{ monitoring_unit.working_directory }}
+ExecStart=/opt/monitoring-ansible/current/bin/{{ monitoring_unit.executable }} {{ monitoring_unit.arguments }}
+{% if monitoring_unit.reload %}
+ExecReload=/usr/bin/kill -HUP $MAINPID
+{% endif %}
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/monitoring-ansible/{{ monitoring_unit_name }}
+TimeoutStopSec=30s
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

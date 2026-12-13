@@ -1,0 +1,13 @@
+---
+- name: Define the prometheus systemd service
+  ansible.builtin.set_fact:
+    monitoring_role_units: "{{ monitoring_role_units | combine({'prometheus': monitoring_prometheus_unit}) }}"
+  vars:
+    monitoring_prometheus_unit:
+      description: "{{ monitoring_prometheus_description }}"
+      package: prometheus
+      executable: prometheus/prometheus
+      arguments: "--config.file=/opt/monitoring-ansible/current/prometheus/prometheus.yml --storage.tsdb.path=/var/lib/monitoring-ansible/prometheus --web.listen-address=127.0.0.1:9090 --query.max-concurrency=5 --query.max-samples=2000000 --query.timeout=15s"
+      reload: true
+      working_directory: /
+  changed_when: false

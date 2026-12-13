@@ -1,0 +1,26 @@
+---
+monitoring_config_inputs:
+  - path: webhook/alert-webhook.mjs
+    plugin: ansible.builtin.file
+    source: "{{ playbook_dir }}/../../monitoring-lab-native/scripts/alert-webhook.mjs"
+  - path: prometheus/prometheus.yml
+    plugin: ansible.builtin.template
+    source: prometheus.yml.j2
+  - path: prometheus/rules/prometheus-self.yml
+    plugin: ansible.builtin.file
+    source: "{{ playbook_dir }}/../../monitoring-lab-native/config/prometheus/rules/alerting/prometheus-self.yml"
+  - path: alertmanager/alertmanager.yml
+    plugin: ansible.builtin.file
+    source: "{{ role_path }}/files/alertmanager.yml"
+  - path: grafana/grafana.ini
+    plugin: ansible.builtin.file
+    source: "{{ role_path }}/files/grafana.ini"
+  - path: grafana/provisioning/datasources/prometheus.yml
+    plugin: ansible.builtin.file
+    source: "{{ playbook_dir }}/../../monitoring-lab-native/config/grafana/provisioning/datasources/prometheus.yml"
+  - path: grafana/provisioning/dashboards/self-monitoring.yml
+    plugin: ansible.builtin.file
+    source: "{{ role_path }}/files/self-monitoring.yml"
+  - path: grafana/dashboards/prometheus-self-monitoring.json
+    plugin: ansible.builtin.file
+    source: "{{ playbook_dir }}/../../monitoring-lab/grafana/dashboards/prometheus-self-monitoring.json"

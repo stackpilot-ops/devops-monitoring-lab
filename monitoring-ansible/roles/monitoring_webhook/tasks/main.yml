@@ -1,0 +1,13 @@
+---
+- name: Define the webhook systemd service
+  ansible.builtin.set_fact:
+    monitoring_role_units: "{{ monitoring_role_units | combine({'webhook': monitoring_webhook_unit}) }}"
+  vars:
+    monitoring_webhook_unit:
+      description: "{{ monitoring_webhook_description }}"
+      package: node
+      executable: node/bin/node
+      arguments: "/opt/monitoring-ansible/current/webhook/alert-webhook.mjs /etc/monitoring-ansible/webhook/token /var/lib/monitoring-ansible/webhook"
+      reload: false
+      working_directory: /
+  changed_when: false

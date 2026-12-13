@@ -1,0 +1,53 @@
+---
+- name: Require an explicitly enabled SSH target in one private inventory
+  ansible.builtin.assert:
+    that:
+      - ansible_inventory_sources | length == 1
+      - ansible_inventory_sources[0] == playbook_dir ~ '/../inventories/operator/hosts.yml' or
+        ansible_inventory_sources[0] == (playbook_dir | dirname) ~ '/inventories/operator/hosts.yml'
+      - ansible_play_hosts_all == [inventory_hostname]
+      - ansible_limit | default('') == inventory_hostname
+      - inventory_hostname is match('^[a-z][a-z0-9-]{0,62}$')
+      - inventory_hostname in groups.get('monitoring_linux', [])
+      - monitoring_target_enabled | default(false) is sameas true
+      - ansible_connection | default('ssh') == 'ssh'
+      - ansible_host is defined
+      - ansible_host is match('^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$')
+      - ansible_host not in ['localhost', '0.0.0.0', '127.0.0.1']
+      - ansible_host is not match('^127[.]')
+      - ansible_user is defined
+      - ansible_user is match('^[a-z_][a-z0-9_-]{0,31}$')
+      - ansible_user != 'root'
+      - ansible_ssh_private_key_file is defined
+      - monitoring_known_hosts_file is defined
+    fail_msg: Supply the private operator inventory, one enabled SSH alias and an identical literal limit.
+  delegate_to: localhost
+  vars:
+    ansible_connection: local
+  become: false
+
+- name: Check the operator-pinned SSH host key file on the controller
+  ansible.builtin.stat:
+    path: "{{ monitoring_known_hosts_file }}"
+    follow: false
+  delegate_to: localhost
+  vars:
+    ansible_connection: local
+  register: monitoring_known_hosts_stat
+
+- name: Require the protected known-hosts file and fixed SSH options
+  ansible.builtin.assert:
+    that:
+      - monitoring_known_hosts_file is match('^/[A-Za-z0-9_./-]+$')
+      - monitoring_known_hosts_stat.stat.isreg | default(false)
+      - monitoring_known_hosts_stat.stat.size | default(0) > 0
+      - monitoring_known_hosts_stat.stat.mode in ['0600', '0644']
+      - ansible_host_key_checking | default(true) | bool
+      - ansible_ssh_common_args | default('') == '-o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=' ~ monitoring_known_hosts_file
+      - ansible_ssh_extra_args | default('') == ''
+      - ansible_ssh_args | default('') == ''
+    fail_msg: Pin the target host key and use only the documented SSH arguments.
+  delegate_to: localhost
+  vars:
+    ansible_connection: local
+  become: false

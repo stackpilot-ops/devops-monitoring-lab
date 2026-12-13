@@ -1,0 +1,9 @@
+---
+# Keep the file-level encrypted Vault at inventories/operator/vault.yml.
+monitoring_vault_prometheus_password: null
+monitoring_vault_prometheus_bcrypt: null
+monitoring_vault_observer_password: null
+monitoring_vault_observer_bcrypt: null
+monitoring_vault_webhook_bearer: null
+monitoring_vault_grafana_admin: null
+monitoring_vault_grafana_key: null
