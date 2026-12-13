@@ -2,13 +2,13 @@
 
 [![Monitoring fixtures on main](https://github.com/stackpilot-ops/devops-monitoring-lab/actions/workflows/monitoring-fixtures.yml/badge.svg?branch=main&event=workflow_dispatch)](https://github.com/stackpilot-ops/devops-monitoring-lab/actions/workflows/monitoring-fixtures.yml)
 
-A loopback-only observability lab built around Prometheus, Grafana, Alertmanager, and a Node.js webhook receiver. It includes a Docker Compose profile, a validated native Windows profile, and an Ansible implementation for a future Ubuntu systemd deployment.
+A hands-on DevOps project focused on infrastructure monitoring, alerting, automation, and reproducible configuration using Prometheus, Grafana, Alertmanager, Docker Compose, Ansible, and GitHub Actions.
 
-The native four-service run completed **30m 19s** of continuous observation with **61 successful samples**, **427 Grafana-to-Prometheus query comparisons**, and **three authenticated observer session renewals**.
+The project includes a validated Windows monitoring stack, a tested Docker Compose Prometheus profile, and Ubuntu deployment automation verified through Linux-based CI. Live Ubuntu deployment validation is planned as the next milestone.
 
 ![Seven-panel Prometheus self-monitoring dashboard captured in the authenticated native Windows Grafana pilot](docs/images/grafana-self-monitoring.png)
 
-*The screenshot is from the earlier dashboard pilot. Its time range includes deliberately separate monitoring sessions.*
+*Grafana dashboard from the validated native Windows monitoring pilot.*
 
 ## Architecture
 
@@ -66,7 +66,7 @@ The [manual GitHub Actions workflow](.github/workflows/monitoring-fixtures.yml) 
 ## Verified results and limitations
 
 - **Compose on Docker Desktop** — Prometheus sustained a 30-minute observation with healthy self-scrapes and a durable TSDB block. The Compose Grafana setup was validated at configuration level.
-- **Native Windows** — validated authenticated Grafana and datasource behavior, the alert lifecycle and authenticated webhook delivery, receiver retry suppression and behavioral Alertmanager restart deduplication.
+- **Native Windows** — the four-service run completed **30m 19s** of continuous observation with **61 successful samples**, **427 Grafana-to-Prometheus query comparisons**, and **three authenticated observer session renewals**. The dashboard pilot verified authenticated Grafana access and its Prometheus datasource. Separate checks validated the alert lifecycle, authenticated webhook delivery, receiver retry suppression, and deduplication across an Alertmanager restart.
 - **Ansible source** — 17 Python tests with mocked target operations, 29 parsed configuration files, and a Node.js no-socket receiver test passed in the documented Windows source checks.
 - **Linux controller CI** — Ubuntu 24.04 x64 ran CPython 3.12.16, Ansible Core 2.21.6 and Node.js 24.24.0. All five playbook syntax checks, three inventory checks, 17 Python tests and one no-socket Node.js receiver test passed. The fixture also verified repeatable rendering and deployment approval guards. The [first hosted run](https://github.com/stackpilot-ops/devops-monitoring-lab/actions/runs/49147068009) completed in **43 seconds**.
 - **Pending live validation** — Ubuntu systemd deployment, target idempotency, controlled reloads and restarts, invalid-configuration rejection, rollback, end-to-end Linux alert delivery and a sustained Linux soak require separate target validation. Continuous browser refresh over the Windows soak and an Alertmanager UI capture also remain pending.
